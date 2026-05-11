@@ -1,0 +1,105 @@
+/*
+ * cg_03_functions.src
+ *
+ *
+ * Grading:
+ *   7.1.2.1  branch to a function, execute, branch back on return
+ *   7.1.2.2  branch to a function that branches to another function
+ *            (call chain / nested calls)
+ *   7.1.2.3  pass parameters as local values to the function's code block
+ *   7.1.2.4  pass the return value back to the calling function
+ *   7.1.2.5  function call stack mechanism (multiple active frames)
+ *
+ * Expected output:
+ *   14     addThenDouble(3,4) = (3+4)*2 = 14   [chain: main→addThenDouble→double]
+ *   10     tripleSum(2,3,5)   = 2+3=5, 5+5=10  [chain: main→tripleSum→sumNums×2]
+ *   12     double(6)          = 12              [direct call baseline]
+ *   17     sumNums(8,9)       = 17              [direct call baseline]
+ *   120    factorial(5)       = 1*2*3*4*5 = 120                     (7.1.2.5 loop + stack)
+ *
+ * Call graph (7.1.2.2):
+ *   main → addThenDouble(3,4)
+ *              → double(7)          ← second-level call
+ *                   returns 14
+ *          returns 14
+ *   main → tripleSum(2,3,5)
+ *              → sumNums(2,3)       ← second-level call A
+ *                   returns 5
+ *              → sumNums(5,5)       ← second-level call B (same callee, new frame)
+ *                   returns 10
+ *          returns 10
+ */
+
+// ── Leaf functions (no further calls) ────────────────────────
+
+double(integer x) : integer    // 7.1.2.1, 7.1.2.3, 7.1.2.4
+  do
+    return (x * 2);
+  end
+
+sumNums(integer a, integer b) : integer   // 7.1.2.1, 7.1.2.3, 7.1.2.4
+  do
+    return (a + b);
+  end
+
+// ── Mid-level: calls double (7.1.2.2) ────────────────────────
+
+addThenDouble(integer a, integer b) : integer
+  local
+    integer s;                 // 7.1.2.3: params + local in same frame
+  do
+    s = a + b;
+    return (double(s));        // chain: addThenDouble → double
+  end
+
+// ── Mid-level: calls sumNums twice (7.1.2.2, 7.1.2.5) ───────
+
+tripleSum(integer a, integer b, integer c) : integer
+  local
+    integer tmp;
+  do
+    tmp = sumNums(a, b);           // first chained call — frame pushed and popped
+    return (sumNums(tmp, c));  // second chained call — new frame, same callee
+  end
+
+// ── Iterative factorial: tests stack with loop (7.1.2.5) ─────
+
+factorial(integer n) : integer
+  local
+    integer result;
+    integer i;
+  do
+    result = 1;
+    i = 1;
+    while (i <= n)
+      do
+        result = result * i;
+        i = i + 1;
+      end;
+    return (result);
+  end
+
+// ── Main ─────────────────────────────────────────────────────
+
+main
+  local
+    integer r1;
+    integer r2;
+    integer r3;
+  do
+    // 7.1.2.2 — main → addThenDouble → double
+    r1 = addThenDouble(3, 4);
+    write(r1);                 // → 14
+
+    // 7.1.2.2 — main → tripleSum → sumNums (×2)
+    r2 = tripleSum(2, 3, 5);
+    write(r2);                 // → 10
+
+    // 7.1.2.1 — direct leaf calls (baseline)
+    write(double(6));          // → 12
+    write(sumNums(8, 9));      // → 17
+
+    // 7.1.2.5 — call stack across a loop
+    r3 = factorial(5);
+    write(r3);                 // → 120
+  end

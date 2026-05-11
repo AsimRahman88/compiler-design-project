@@ -1,0 +1,87 @@
+// ============================================================
+// sem_06_params_arrays.src
+// Grading:
+//   6.1.25  [error] 12.1  Function call with wrong number of parameters
+//   6.1.26  [error] 12.2  Function call with wrong type of parameters
+//   6.1.27  [error] 13.1  Use of array with wrong number of dimensions
+//   6.1.28  [error] 13.2  Array index is not an integer
+//   6.1.29  [error] 13.3  Array parameter using wrong number of dimensions
+// ============================================================
+
+// ── CLASS DECLARATIONS ───────────────────────────────────────
+class Calculator {
+    public add(integer a, integer b) : integer;
+    public scale(float factor) : float;
+};
+
+// ── MEMBER FUNCTION IMPLEMENTATIONS ──────────────────────────
+Calculator::add(integer a, integer b) : integer
+  do
+    return (a + b);
+  end
+
+Calculator::scale(float factor) : float
+  do
+    return (factor * 2.0);
+  end
+
+// ── FREE FUNCTIONS FOR PARAMETER TESTS ───────────────────────
+mix(integer x, integer y) : integer
+  do
+    return (x + y);
+  end
+
+// Function expecting a 2-D integer matrix parameter
+fill(integer mat[3][4], integer val) : void
+  do
+    mat[0][0] = val;
+  end
+
+// Function expecting a 1-D array
+printArr(integer a[], integer n) : void
+  local
+    integer i;
+  do
+    i = 0;
+    write(a[i]);
+  end
+
+main
+  local
+    Calculator c;
+    integer    i;
+    float      f;
+    integer    a[5];                 // 1-D array
+    integer    b[3][4];              // 2-D array
+    integer    ccube[2][3][4];       // 3-D array (for 13.3 mismatch)
+  do
+    // ── OK baseline calls ───────────────────────────────────
+    i = c.add(3, 4);
+    write(i);
+    i = mix(1, 2);
+    write(i);
+
+    // ── ERROR 12.1: wrong NUMBER of arguments ──
+    i = mix(1);                      // ERROR 12.1: expects 2, got 1
+    i = mix(1, 2, 3);                // ERROR 12.1: expects 2, got 3
+    i = c.add(5);                    // ERROR 12.1: expects 2, got 1
+
+    // ── ERROR 12.2: wrong TYPE of arguments ──
+    f = 1.5;
+    i = mix(f, 2);                   // ERROR 12.2: first arg is float, expected integer
+    i = c.add(1, f);                 // ERROR 12.2: second arg is float, expected integer
+
+    // ── ERROR 13.1: wrong NUMBER of array dimensions ──
+    a[0] = 10;                       // OK baseline
+    b[1][2] = 20;                    // OK baseline
+    a[0][1] = 5;                     // ERROR 13.1: a is 1-D, used as 2-D
+    b[1]    = 5;                     // ERROR 13.1: b is 2-D, used as 1-D
+
+    // ── ERROR 13.2: array INDEX is not an integer ──
+    a[f]    = 7;                     // ERROR 13.2: float used as array index
+    b[1][f] = 8;                     // ERROR 13.2: float index on second dimension
+
+    // ── ERROR 13.3: array PARAMETER dimension mismatch ──
+    fill(ccube, 0);                  // ERROR 13.3: fill expects [3][4], got [2][3][4]
+    printArr(b, 3);                  // ERROR 13.3: printArr expects 1-D, got 2-D
+  end

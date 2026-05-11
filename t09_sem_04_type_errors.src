@@ -1,0 +1,62 @@
+// ============================================================
+// sem_06_type_errors.src
+// Grading:
+//   6.1.13  [error] 10.1  Type error in expression
+//   6.1.14  [error] 10.2  Type error in assignment statement
+//   6.1.15  [error] 10.3  Type error in return statement
+// ============================================================
+
+// Helper function to demonstrate 10.3
+badReturn() : integer
+  do
+    return (1.5);              // ERROR 10.3: returning float from integer function
+  end
+
+goodReturn() : integer
+  do
+    return (42);               // OK
+  end
+
+mixTypes(integer x, float y) : void
+  local
+    integer i;
+    float   f;
+  do
+    i = 1;
+    f = 2.0;
+
+    // ERROR 10.1: type error in expression — mixing integer and float
+    i = i + f;                 // ERROR 10.1: int + float → type mismatch in expr
+
+    // ERROR 10.2: type error in assignment
+    i = f;                     // ERROR 10.2: assigning float to integer variable
+    f = i;                     // ERROR 10.2: assigning integer to float variable (if strict)
+
+    // OK operations
+    write(x);
+    write(1);
+  end
+
+main
+  local
+    integer n;
+    float   ratio;
+    integer result;
+  do
+    n     = 5;
+    ratio = 3.14;
+
+    // ERROR 10.1: using float where integer expression expected
+    n = n + ratio;             // ERROR 10.1: int + float
+
+    // ERROR 10.2: assigning float to integer variable
+    n = ratio;                 // ERROR 10.2: float → integer
+
+    // OK
+    result = goodReturn();
+    write(result);
+
+    // ERROR 10.3 triggered via badReturn
+    result = badReturn();
+    write(result);
+  end

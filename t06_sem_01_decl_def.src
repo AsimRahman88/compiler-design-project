@@ -1,0 +1,50 @@
+// ============================================================
+// sem_01_member_decl_def.src
+// Grading:
+//   6.1.1  [error] 6.1  undeclared member function definition
+//                       (implementation exists but no declaration in class)
+//   6.1.2  [error] 6.2  undefined member function declaration
+//                       (class declares a method but it has no implementation)
+// ============================================================
+
+class SHAPE {
+    public area()    : float;     // declared → needs implementation (6.2 if missing)
+    public describe(): void;      // declared → implemented below   (OK)
+};
+
+class RECT {
+    public build(float w, float h) : RECT;   // declared → implemented (OK)
+    // Note: 'ghost' is NOT declared here → its implementation is error 6.1
+};
+
+// ── OK: matches declaration in SHAPE ──────────────────────────
+SHAPE::describe() : void
+  do
+    write(1);
+  end
+
+// ── OK: matches declaration in RECT ──────────────────────────
+RECT::build(float w, float h) : RECT
+  local
+    RECT r;
+  do
+    return (r);
+  end
+
+// ── ERROR 6.1: ghost() has no declaration in RECT ─────────────
+RECT::ghost(float x) : float
+  do
+    return (x);
+  end
+
+// ── ERROR 6.2: SHAPE::area() is declared but never implemented ─
+// (no SHAPE::area implementation anywhere in this file)
+
+main
+  local
+    SHAPE s;
+    RECT  r;
+  do
+    r = r.build(3.0, 4.0);        // OK: build is declared + implemented in RECT
+    s.describe();                 // OK: describe is declared + implemented in SHAPE
+  end

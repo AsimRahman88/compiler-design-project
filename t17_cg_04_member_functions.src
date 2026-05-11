@@ -1,0 +1,102 @@
+/*
+ * cg_04_member_functions.src
+ * Grading:
+ *   7.1.2.6  call to member functions, who can then access members of its class
+ *
+ * Expected output:
+ *   0          c.getValue() initial
+ *   1          c.incrementAndGet() → value becomes 1
+ *   2          c.incrementAndGet() → value becomes 2
+ *   5          c.addAndGet(3)      → value becomes 2+3 = 5
+ *   5          c.getValue()        → still 5
+ *   10         acc.getTotal()      → 1+2+3+4 = 10
+ *   4          acc.getCount()      → 4 iterations
+ */
+
+// ====== CLASS DECLARATIONS (all classes first) ====== //
+
+class Counter {
+    public integer value;
+    public getValue()          : integer;   // read member
+    public incrementAndGet()   : integer;   // mutate + return
+    public addAndGet(integer n): integer;   // mutate + return (with parameter)
+};
+
+class Accumulator {
+    public integer total;
+    public integer count;
+    public accumulateAndGet(integer v) : integer;  // mutate both members + return total
+    public getTotal()                  : integer;
+    public getCount()                  : integer;
+};
+
+// ====== MEMBER FUNCTION IMPLEMENTATIONS ====== //
+
+Counter::getValue() : integer
+  do
+    return (value);                  // 7.1.2.6: read class member
+  end
+
+Counter::incrementAndGet() : integer
+  do
+    value = value + 1;               // 7.1.2.6: write class member
+    return (value);                  //          return updated member
+  end
+
+Counter::addAndGet(integer n) : integer
+  do
+    value = value + n;               // 7.1.2.6: access member + parameter
+    return (value);
+  end
+
+Accumulator::accumulateAndGet(integer v) : integer
+  do
+    total = total + v;               // 7.1.2.6: access two class members
+    count = count + 1;
+    return (total);                  // return the running total
+  end
+
+Accumulator::getTotal() : integer
+  do
+    return (total);
+  end
+
+Accumulator::getCount() : integer
+  do
+    return (count);
+  end
+
+// ====== MAIN ====== //
+
+main
+  local
+    Counter     c;
+    Accumulator acc;
+    integer     v;
+    integer     i;
+    integer     tmp;
+  do
+    // ── Counter: member function calls (7.1.2.6) ─────────────
+    c.value = 0;
+    write(c.getValue());             // → 0
+
+    write(c.incrementAndGet());      // → 1  (member fn runs, mutates, returns)
+    write(c.incrementAndGet());      // → 2
+
+    write(c.addAndGet(3));           // → 5  (member fn with parameter)
+
+    v = c.getValue();
+    write(v);                        // → 5
+
+    // ── Accumulator: loop drives member function calls ────────
+    acc.total = 0;
+    acc.count = 0;
+    i = 1;
+    while (i <= 4)
+      do
+        tmp = acc.accumulateAndGet(i);  // assigning the return value forces the call
+        i = i + 1;
+      end;
+    write(acc.getTotal());           // → 10  (1+2+3+4)
+    write(acc.getCount());           // → 4
+  end

@@ -1,0 +1,120 @@
+/*
+ * cg_05_control_flow.src
+ * Grading:
+ *   7.1.3.2  conditional statement: including IMBRICATED (nested) conditionals
+ *   7.1.3.3  loop statement: including IMBRICATED (nested) loops
+ *
+ * ── classify(x): 3 levels of nested if-then-else (7.1.3.2) ───
+ *   -1  if x < 0
+ *    0  if x == 0
+ *    1  if 0 < x <= 10
+ *    2  if 10 < x <= 100
+ *    3  if x > 100
+ *
+ * ── printMulTable(n): nested while loops (7.1.3.3) ───────────
+ *   Prints an n×n multiplication table, row by row.
+ *
+ * ── EXAMPLE (INPUT → OUTPUT) ─────────────────────────────────
+ *   The program takes NO stdin input — all classify() inputs are
+ *   hardcoded in main.  Run it and you will see:
+ *
+ *     Hardcoded call       Output   Which branch of classify()
+ *     ─────────────────    ──────   ──────────────────────────
+ *     classify(-7)    →     -1      outer else, x < 0
+ *     classify(0)     →      0      outer else, x == 0
+ *     classify(5)     →      1      deepest else  (0 < x <= 10)
+ *     classify(50)    →      2      level-3 then  (10 < x <= 100)
+ *     classify(200)   →      3      level-2 then  (x > 100)
+ *     printMulTable(3)→      1      row 1: 1*1
+ *                            2              1*2
+ *                            3              1*3
+ *                            2      row 2: 2*1
+ *                            4              2*2
+ *                            6              2*3
+ *                            3      row 3: 3*1
+ *                            6              3*2
+ *                            9              3*3
+ *
+ *   Full console output (14 integers, one per line):
+ *     -1  0  1  2  3  1  2  3  2  4  6  3  6  9
+ *
+ */
+
+// ── classify: 3 levels of nested if-then-else (7.1.3.2) ──────
+classify(integer x) : integer
+  local
+    integer result;
+  do
+    result = 0;
+    if (x > 0)                        // level 1
+    then
+      do
+        if (x > 100)                  // level 2 (inside 'then')
+        then
+          do
+            result = 3;               // large positive
+          end
+        else
+          do
+            if (x > 10)              // level 3 (inside 'else')
+            then
+              do
+                result = 2;           // medium positive
+              end
+            else
+              do
+                result = 1;           // small positive
+              end;
+          end;
+      end
+    else
+      do
+        if (x < 0)                   // level 2 (inside outer 'else')
+        then
+          do
+            result = -1;              // negative
+          end
+        else
+          do
+            result = 0;               // exactly zero
+          end;
+      end;
+    return (result);
+  end
+
+// ── print multiplication table: nested while loops (7.1.3.3) ─
+printMulTable(integer n) : void
+  local
+    integer i;
+    integer j;
+    integer product;
+  do
+    i = 1;
+    while (i <= n)                    // outer loop
+      do
+        j = 1;
+        while (j <= n)                // inner loop (nested, 7.1.3.3)
+          do
+            product = i * j;
+            write(product);
+            j = j + 1;
+          end;
+        i = i + 1;
+      end;
+  end
+
+main
+  local
+    integer cat;
+  do
+    // ── Test nested if-then-else (7.1.3.2) — hit all 5 branches ──
+    cat = classify(-7);   write(cat);    // → -1   outer else, x<0
+    cat = classify(0);    write(cat);    // →  0   outer else, x==0
+    cat = classify(5);    write(cat);    // →  1   deepest else (0<x<=10)
+    cat = classify(50);   write(cat);    // →  2   level-3 then  (10<x<=100)
+    cat = classify(200);  write(cat);    // →  3   level-2 then  (x>100)
+
+    // ── Test nested while loops (7.1.3.3) ──────────────────────
+    // Prints 3×3 multiplication table: 1 2 3 2 4 6 3 6 9
+    printMulTable(3);
+  end

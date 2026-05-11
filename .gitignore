@@ -1,0 +1,25 @@
+# Compiled class files
+*.class
+
+# IntelliJ IDEA
+*.iml
+.idea/
+
+# Compiler output files (regenerated on each run)
+*.outlextokens
+*.outlexerrors
+*.outlextokensflaci
+*.outderivation
+*.outsyntaxerrors
+*.ast.outast
+*.dot.outast
+*.outsymboltables
+*.outsemanticerrors
+*.moon
+
+# OS files
+.DS_Store
+
+# Misc
+compilerdriver
+*.png

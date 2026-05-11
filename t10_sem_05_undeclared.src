@@ -1,0 +1,117 @@
+// ============================================================
+// sem_05_undeclared.src
+// Grading:
+//   6.1.16  [error] 11.1  Undeclared local variable
+//   6.1.17  [error] 11.2  Undeclared variable — member function checks class scope
+//   6.1.18  [error] 11.2  Undeclared variable — member function checks super-class scopes
+//   6.1.19  [error] 11.2  Undeclared data member (class table search)
+//   6.1.20  [error] 11.2  Undeclared data member (super-class table search)
+//   6.1.21  [error] 11.3  Undeclared member function (class table search)
+//   6.1.22  [error] 11.3  Undeclared member function (super-class table search)
+//   6.1.23  [error] 11.4  Undeclared free function
+//   6.1.24  [error] 11.5  Undeclared class
+// ============================================================
+
+// ── CLASS DECLARATIONS (all first) ────────────────────────────
+
+class Animal {
+    public integer legs;             // inherited member (for 6.1.18)
+    public integer weight;           // inherited member (for 6.1.18)
+};
+
+class Dog inherits Animal {
+    public integer bark;             // own member (for 6.1.17)
+    public describeOK()  : void;     // resolves bark (own) + legs/weight (inherited)
+    public describeBad() : void;     // uses a name not in local, class, or super
+};
+
+class Base {
+    public integer bx;
+    public integer by;
+    public getBX() : integer;        // own member function (for 6.1.22)
+};
+
+class Derived inherits Base {
+    public integer dz;
+    public getDZ() : integer;
+};
+
+class KnownClass {
+    public integer val;
+    public getVal() : integer;
+};
+
+// ── MEMBER FUNCTION IMPLEMENTATIONS ──────────────────────────
+
+Dog::describeOK() : void
+  do
+    write(bark);                     // OK (6.1.17): found in Dog class scope
+    write(legs);                     // OK (6.1.18): found in Animal super-class
+    write(weight);                   // OK (6.1.18): found in Animal super-class
+  end
+
+Dog::describeBad() : void
+  do
+    write(ghost);                    // ERROR 11.2 (6.1.18): not in local, Dog, or Animal
+  end
+
+Base::getBX() : integer
+  do return (bx); end
+
+Derived::getDZ() : integer
+  do return (dz); end
+
+KnownClass::getVal() : integer
+  do return (val); end
+
+// ── FREE FUNCTIONS ───────────────────────────────────────────
+
+helper(integer n) : integer
+  do
+    return (n * 2);
+  end
+
+badLocal() : void
+  local
+    integer x;                       // only x is declared
+  do
+    x = 1;
+    write(missing);                  // ERROR 11.1: 'missing' not declared locally
+  end
+
+// ── MAIN ─────────────────────────────────────────────────────
+
+main
+  local
+    Dog        d;
+    Derived    der;
+    KnownClass k;                    // OK
+    GHOST      g;                    // ERROR 11.5: GHOST is not a declared class
+    integer    x;
+  do
+    // 11.1 + 11.2 triggered through member function calls
+    d.legs = 4; d.weight = 20; d.bark = 1;
+    d.describeOK();                  // no error — resolution works
+    d.describeBad();                 // produces ERROR 11.2 via describeBad
+
+    badLocal();                      // produces ERROR 11.1
+
+    // 11.2 (6.1.19, 6.1.20): undeclared data member via dot
+    der.dz = 99;                     // OK: own member
+    der.bx = 10;                     // OK: inherited from Base (6.1.19 success case)
+    der.ghost = 5;                   // ERROR 11.2: not in Derived or Base
+
+    // 11.3 (6.1.21, 6.1.22): undeclared member function via dot
+    x = der.getDZ();                 // OK: own member function
+    x = der.getBX();                 // OK: inherited from Base (6.1.22 success case)
+    x = der.missing();               // ERROR 11.3: not in Derived or Base
+
+    // 11.4: undeclared free function
+    k.val = 10;
+    x = k.getVal();                  // OK
+    x = helper(5);                   // OK
+    x = phantom(3);                  // ERROR 11.4: phantom() not declared
+    x = neverDefined();              // ERROR 11.4: another undeclared free function
+
+    write(x);
+  end

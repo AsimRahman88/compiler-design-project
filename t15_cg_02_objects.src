@@ -1,0 +1,128 @@
+/*
+ * cg_02_objects.src
+ * Grading:
+ *   7.1.1.3  allocate memory for objects
+ *   7.1.1.4  allocate memory for objects with inheritance
+ *   7.1.1.5  allocate memory for objects having object members
+ *   7.1.1.6  allocate memory for arrays of objects
+ *   7.1.4.2  arrays of objects — access to array's object elements and their members
+ *   7.1.4.3  objects — access to members of basic types
+ *   7.1.4.4  objects — access to members of array types (and their elements)
+ *   7.1.4.5  objects — access to members of object types (and their elements)
+ *   7.1.4.6  objects — access to the members of a superclass
+ *   7.1.5.3  expression involving an object factor (dot operator in expressions)
+ *
+ *
+ * Expected output:
+ *   10 20      p.x, p.y                          (7.1.4.3)
+ *   30         p.x + p.y                         (7.1.5.3)
+ *   1 2 3      b.vals[0..b.count-1]              (7.1.4.4)
+ *   3          b.vals[b.count-1] = b.vals[2]     (7.1.5.2)
+ *   1 4 25     d.bark, d.legs, d.weight          (7.1.4.6 inherited access from main)
+ *   7          c.radius                          (7.1.4.3)
+ *   3 4        c.center.x, c.center.y            (7.1.4.5)
+ *   14         c.center.x + c.center.y + c.radius
+ *   1 10 2 20 3 30     pts[i].x, pts[i].y        (7.1.4.2)
+ *   33         pts[2].x + pts[2].y
+ */
+
+// ── CLASS DECLARATIONS ───────────────────────────────────────
+
+class Point {                        // simple object (7.1.1.3)
+    public integer x;
+    public integer y;
+};
+
+class Bag {                          // object with ARRAY member (7.1.4.4)
+    public integer count;
+    public integer vals[4];
+};
+
+class Animal {                       // base class for inheritance demo (7.1.1.4)
+    public integer legs;
+    public integer weight;
+};
+
+class Dog inherits Animal {          // inherits legs and weight
+    public integer bark;
+};
+
+class Circle {                       // object with OBJECT member (7.1.1.5)
+    public Point   center;
+    public integer radius;
+};
+
+// ── MAIN ─────────────────────────────────────────────────────
+
+main
+  local
+    Point   p;                       // 7.1.1.3: plain object
+    Bag     b;                       // 7.1.1.3: object with array member
+    Dog     d;                       // 7.1.1.4: object with inheritance
+    Circle  c;                       // 7.1.1.5: object with object member
+    Point   pts[3];                  // 7.1.1.6: array of objects
+    integer i;
+    integer sum;
+  do
+    // ── 7.1.4.3: basic-type members ──────────────────────────
+    p.x = 10;
+    p.y = 20;
+    write(p.x);
+    write(p.y);
+
+    // ── 7.1.5.3: dot operator in expression ──────────────────
+    sum = p.x + p.y;
+    write(sum);
+
+    // ── 7.1.4.4: array-type member access ────────────────────
+    b.count   = 3;
+    b.vals[0] = 1;
+    b.vals[1] = 2;
+    b.vals[2] = 3;
+    i = 0;
+    while (i < b.count)              // 7.1.5.3: dot in condition
+      do
+        write(b.vals[i]);
+        i = i + 1;
+      end;
+    write(b.vals[b.count - 1]);      // 7.1.5.2: expression as index (b.count-1)
+
+    // ── 7.1.4.6: superclass member access through subclass ───
+    d.bark   = 1;                    // own member (Dog)
+    d.legs   = 4;                    // inherited member write (Animal)
+    d.weight = 25;                   // inherited member write (Animal)
+    write(d.bark);                   // -> 1   (own member of Dog)
+    write(d.legs);                   // -> 4   (INHERITED from Animal, 7.1.4.6)
+    write(d.weight);                 // -> 25  (INHERITED from Animal, 7.1.4.6)
+
+    // ── 7.1.4.5: object-type member access (nested dot) ──────
+    c.radius   = 7;
+    c.center.x = 3;
+    c.center.y = 4;
+    write(c.radius);
+    write(c.center.x);
+    write(c.center.y);
+    sum = c.center.x + c.center.y + c.radius;
+    write(sum);
+
+    // ── 7.1.4.2: array of objects — element + member access ──
+    pts[0].x = 1; pts[0].y = 10;
+    pts[1].x = 2; pts[1].y = 20;
+    pts[2].x = 3; pts[2].y = 30;
+    i = 0;
+    while (i < 3)
+      do
+        write(pts[i].x);
+        write(pts[i].y);
+        i = i + 1;
+      end;
+
+    // ── expression mixing members of array element ───────────
+    if (pts[2].x > pts[0].x)
+    then do
+      write(pts[2].x + pts[2].y);    // 3 + 30 = 33
+    end
+    else do
+      write(0);
+    end;
+  end

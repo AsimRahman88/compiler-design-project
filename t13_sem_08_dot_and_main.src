@@ -1,0 +1,39 @@
+// ============================================================
+// sem_08_dot_and_main.src
+// Grading:
+//   6.1.32  [error] 15.1  "." operator used on non-class type
+// ============================================================
+
+class Point {
+    public integer x;
+    public integer y;
+    public getX() : integer;
+};
+
+Point::getX() : integer
+  do
+    return (x);
+  end
+
+main
+  local
+    Point   p;                       // class type — dot is valid
+    integer n;                       // integer — dot is NOT valid
+    float   f;                       // float   — dot is NOT valid
+    integer arr[3];                  // array   — dot is NOT valid
+  do
+    // OK: dot on class-type variable
+    p.x = 10;
+    p.y = 20;
+    n = p.getX();
+    write(n);
+
+    // ERROR 15.1: dot on integer variable
+    n.x = 5;
+
+    // ERROR 15.1: dot on float variable
+    f.x = 3.14;
+
+    // ERROR 15.1: dot on result of function returning integer
+    n = n.getX();
+  end

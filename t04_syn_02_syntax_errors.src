@@ -1,0 +1,76 @@
+// ============================================================
+// syn_03_syntax_errors.src
+// Grading: 3.2.1 (completeness), 3.2.2 (error recovery),
+//          3.2.3 (clarity of error reporting)
+// Purpose: Intentional syntax errors covering different error
+//          categories.  The parser must detect, report clearly,
+//          and recover from each one, then continue parsing.
+// ============================================================
+
+// ── ERROR 1: Missing semicolon after data member ──────────────
+class BadClass {
+    public integer x       // MISSING ; — parser detects & recovers
+    public integer y;
+};
+
+// ── ERROR 2: Wrong keyword in expression ──────────────────────
+badExpr() : integer
+  local
+    integer a;
+  do
+    a = 1 + while;         // 'while' is not a valid expression factor
+    return (a);
+  end
+
+// ── ERROR 3: Missing 'then' in if statement ───────────────────
+missingThen() : void
+  local
+    integer x;
+  do
+    x = 0;
+    if (x > 0)             // MISSING 'then' keyword
+      do
+        write(x);
+      end
+    else
+      do
+      end;
+  end
+
+// ── ERROR 4: Missing 'do' after while condition ───────────────
+missingDo() : void
+  local
+    integer i;
+  do
+    i = 0;
+    while (i < 5)          // MISSING 'do' keyword
+        write(i);
+        i = i + 1;
+    end;
+  end
+
+// ── ERROR 5: Unmatched 'end' ──────────────────────────────────
+unmatchedEnd() : void
+  do
+    write(1);
+    end                    // extra unmatched 'end'
+    end                    // actual end of function
+  end
+
+// ── VALID FUNCTION: parser recovers and continues ─────────────
+// After all the errors above, the parser continues here cleanly.
+validFunction(integer x) : integer
+  local
+    integer result;
+  do
+    result = x * 2 + 1;
+    return (result);
+  end
+
+main
+  local
+    integer r;
+  do
+    r = validFunction(5);
+    write(r);
+  end

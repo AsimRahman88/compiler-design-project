@@ -1,0 +1,46 @@
+// ============================================================
+// sem_07_circular.src
+// Grading:
+//   6.1.30  [error] 14.1  Circular class dependency (INHERITANCE cycle)
+//   6.1.31  [error] 14.1  Circular class dependency (MEMBER-TYPE cycle)
+// ============================================================
+
+// ── PART 1: INHERITANCE CYCLE (6.1.30) ───────────────────────
+// A inherits C, C inherits B, B inherits A → cycle A→C→B→A
+class A inherits C {
+    public integer a;
+};
+
+class B inherits A {
+    public integer b;
+};
+
+class C inherits B {                 // ERROR 14.1: circular inheritance
+    public integer c;
+};
+
+// ── PART 2: MEMBER-TYPE CYCLE (6.1.31) ───────────────────────
+// Alpha has Beta member, Beta has Gamma member, Gamma has Alpha member.
+// Computing size of Alpha requires Beta requires Gamma requires Alpha → cycle.
+class Alpha {
+    public Beta    beta;
+    public integer own;
+};
+
+class Beta {
+    public Gamma   gamma;
+    public integer own;
+};
+
+class Gamma {                        // ERROR 14.1: circular member-type dependency
+    public Alpha   alpha;
+    public integer own;
+};
+
+main
+  local
+    integer x;
+  do
+    x = 1;
+    write(x);
+  end

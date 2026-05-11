@@ -1,0 +1,81 @@
+// ============================================================
+// lex_01_valid_tokens.src
+// Grading: 2.1.1 (integers & floats), 2.1.2 (all comment types)
+// Purpose: Every valid token type the lexer must recognise,
+//          plus every valid comment form (inline, single-line
+//          block, multi-line block, "nested" block).
+// ============================================================
+
+// ── KEYWORDS ────────────────────────────────────────────────
+if then else while do end class inherits public private
+integer float void main local return read write and or not
+
+// ── OPERATORS ────────────────────────────────────────────────
+== <> < > <= >= + - * / = ::
+
+// ── PUNCTUATION ──────────────────────────────────────────────
+( ) { } [ ] , ; . :
+
+// ── VALID IDENTIFIERS ────────────────────────────────────────
+abc  ABC  a1  abc1  abcDEF  a1b2c3  abc_def  x  MyClass
+
+// ── VALID INTEGERS (2.1.1) ───────────────────────────────────
+// Must NOT have leading zeros (except the literal 0)
+0
+1
+9
+10
+99
+100
+123
+12345
+1234567890
+
+// ── VALID FLOATS (2.1.1) ─────────────────────────────────────
+// Format: integer.fraction [e [+-] digits]
+// Fraction must not end in 0 (except .0 with no further digits)
+// Exponent digits must have no leading zeros
+0.0
+1.0
+1.5
+12.34
+12345.6789
+0.1
+1.23e10
+12.34e0
+12.34e1
+1.5e10
+1.23e+10
+1.23e-10
+12345.6789e123
+
+// ── COMMENT TYPE 1: INLINE COMMENT (2.1.2) ───────────────────
+// Everything from // to end-of-line is a comment.
+abc // only abc is tokenised — everything after // is ignored
+123 // the number 123 is tokenised; this comment is not
+//  entire line is a comment — nothing tokenised here
+
+// ── COMMENT TYPE 2: SINGLE-LINE BLOCK COMMENT (2.1.2) ────────
+/* single-line block */ abc
+abc /* block in the middle */ def
+
+// ── COMMENT TYPE 3: MULTI-LINE BLOCK COMMENT (2.1.2) ─────────
+/*
+   This block comment spans
+   multiple lines.
+   None of this is tokenised.
+*/
+abc
+
+// ── COMMENT TYPE 4: "NESTED" BLOCK COMMENT (2.1.2) ───────────
+// The language does NOT support truly nested block comments.
+// The inner */ closes the outer /*, so everything after that
+// first */ is treated as regular source code.
+/* outer start   /* this looks inner */
+// After the first */ the comment is closed. Code resumes:
+abc
+
+// ── BLOCK COMMENT CONTAINING SPECIAL SYMBOLS ─────────────────
+/* symbols inside a block comment:
+   == <> <= >= :: + - * / ; , . : ( ) [ ] { } @ # $ */
+abc

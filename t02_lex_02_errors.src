@@ -1,0 +1,74 @@
+// ============================================================
+// lex_02_errors.src
+// Grading:
+//   2.2.1  lexical error detection/reporting/recovery
+//   2.2.2  clarity/accuracy of error reporting
+//   2.1.2  unending block comment (lexical error)
+//
+// NOTE ON SPEC COMPLIANCE (Assignment 1, Selected examples):
+//   The spec allows TWO equally-valid tokenizations for certain
+//   "invalid-looking" inputs:
+//     0123   -> [Invalid number:0123]  OR  [integer:0][integer:123]
+//     01.23  -> [Invalid number:01.23] OR  [integer:0][float:1.23]
+//     1abc   -> [Invalid identifier]   OR  [integer:1][id:abc]
+//   This lexer uses the "longest-valid-match" approach (the second
+//   form), so many cases below split cleanly into valid tokens
+//   instead of producing an error token.  Only cases where NO valid
+//   split exists are reported as lexical errors.
+// ============================================================
+
+// ── INVALID CHARACTERS (always reported — no valid token exists) ──
+@  #  $  %  ^  &  |  ~  ?  \  '  `
+
+// ── LEADING-ZERO INTEGERS (split into multiple valid tokens) ─────
+// 00 -> [0][0], 01 -> [0][1], 0123 -> [0][123], 0009 -> [0][0][0][9]
+00
+01
+001
+0123
+0009
+
+// ── TRAILING-ZERO FLOATS (split into float + integer) ────────────
+// 1.20 -> [1.2][0], 12.340 -> [12.34][0], 0.10 -> [0.1][0]
+1.20
+12.340
+0.10
+12.3400
+
+// ── LEADING-ZERO FLOATS (split into integer + float) ─────────────
+// 01.5 -> [0][1.5], 00.0 -> [0][0.0]
+01.5
+00.0
+
+// ── LEADING-ZERO EXPONENTS (split after first exponent digit) ────
+// 1.5e01 -> [1.5e0][1], 12.34e010 -> [12.34e0][10], 0.5e-01 -> [0.5e-0][1]
+1.5e01
+12.34e010
+0.5e-01
+
+// ── INCOMPLETE EXPONENTS (no valid split — reported as invalidnum) ──
+// These DO produce lexical errors because no valid tokenization exists.
+1.5e
+1.5e+
+1.5e-
+
+// ── INVALID IDENTIFIERS ──────────────────────────────────────────
+// _abc  -> [Invalid identifier:_abc]          (reported: leading _ cannot form an id)
+// _1abc -> [Invalid identifier:_][1][abc]     (partial split: _ is invalid, rest splits)
+// 1abc  -> [1][abc]                           (splits cleanly: integer + id)
+_abc
+_1abc
+1abc
+
+// ── RECOVERY: valid tokens following each error ──────────────────
+// After each error above the lexer resumes cleanly.
+abc
+123
+1.5
+
+// ── UNENDING BLOCK COMMENT (2.1.2) — reported as lexical error ──
+// The block comment below is opened but never closed.
+// The lexer reports an "unending block comment" error at EOF.
+/* This block comment is opened here but the closing delimiter
+   is never written.  The lexer must report an "unending block
+   comment" error when it reaches end-of-file inside the comment.

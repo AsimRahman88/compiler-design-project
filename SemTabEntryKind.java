@@ -1,0 +1,9 @@
+public enum SemTabEntryKind {
+    CLASS,
+    FUNCTION,
+    VARIABLE,
+    PARAMETER,
+    MEMBER_FUNCTION_DECL,
+    MEMBER_FUNCTION_DEF,
+    PROGRAM
+}

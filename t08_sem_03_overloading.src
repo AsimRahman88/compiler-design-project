@@ -1,0 +1,58 @@
+// ============================================================
+// sem_05_overloading.src
+// Grading:
+//   6.1.10  [warning] 9.1  Overloaded free function
+//   6.1.11  [warning] 9.2  Overloaded member function
+//   6.1.12  [warning] 9.3  Overridden member function
+// ============================================================
+
+class Animal {
+    public speak() : void;       // base declaration
+    public move(integer n) : void;
+};
+
+class Dog inherits Animal {
+    public speak() : void;       // WARNING 9.3: overrides Animal::speak
+    public move(integer n) : void;   // WARNING 9.3: overrides Animal::move
+    public move(float n) : void; // WARNING 9.2: overloads Dog::move (different param type)
+};
+
+// ── Member function implementations ──────────────────────────
+Animal::speak() : void
+  do write(1); end
+
+Animal::move(integer n) : void
+  do write(n); end
+
+Dog::speak() : void              // implements override (9.3)
+  do write(2); end
+
+Dog::move(integer n) : void     // implements override (9.3)
+  do write(n); end
+
+Dog::move(float n) : void       // implements overload (9.2)
+  do write(1); end
+
+// ── FREE FUNCTION OVERLOADS (9.1) ────────────────────────────
+compute(integer x) : integer    // first definition (OK as first)
+  do return (x); end
+
+compute(float x) : float        // WARNING 9.1: overloads compute with different type
+  do return (x); end
+
+compute(integer x, integer y) : integer  // WARNING 9.1: overloads compute with more params
+  do return (x + y); end
+
+main
+  local
+    Dog d;
+    integer i;
+    float f;
+  do
+    d.speak();
+    d.move(5);
+    i = compute(3);
+    write(i);
+    i = compute(2, 4);
+    write(i);
+  end

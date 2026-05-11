@@ -1,0 +1,135 @@
+// ============================================================
+// sym_01_full_symbol_table.src
+// Grading (Section 5):
+//   5.1.1  global scope symbol table
+//   5.1.2  global table → class tables (class entries)
+//   5.1.3  global table → free function tables
+//   5.1.4  class scope symbol tables
+//   5.1.5  class tables contain data member entries
+//   5.1.6  class tables contain member function entries → local tables
+//   5.1.7  class tables contain inherited-class entries → those tables
+//   5.1.8  function scope tables contain parameters and local variables
+//   5.1.9  local tables point to their higher-level (parent) table
+// ============================================================
+
+// ====== CLASS DECLARATIONS ====== //
+
+// Base class (5.1.2, 5.1.4, 5.1.5, 5.1.6)
+class Vehicle {
+    public  integer speed;        // 5.1.5: data member entry
+    public  integer fuel;         // 5.1.5: data member entry
+    private float   weight;       // 5.1.5: private data member
+    public  accelerate(integer delta) : void;   // 5.1.6: method → table
+    public  getSpeed() : integer;               // 5.1.6: method → table
+};
+
+// Derived class: inheritance adds entries pointing to Vehicle table (5.1.7)
+class Car inherits Vehicle {
+    public  integer doors;        // 5.1.5: own data member
+    private integer mileage;      // 5.1.5: private data member
+    public  integer seats[5];     // 5.1.5: array data member
+    public  drive(integer km) : void;          // 5.1.6
+    public  info()  : void;                    // 5.1.6
+};
+
+// Another independent class (to show multiple class entries in global table)
+class Engine {
+    public  integer horsepower;
+    public  float   displacement;
+    public  rev(integer rpm) : void;
+};
+
+// ====== MEMBER FUNCTION IMPLEMENTATIONS ====== //
+
+// Vehicle methods — each has its own local scope table (5.1.6, 5.1.8, 5.1.9)
+Vehicle::accelerate(integer delta) : void
+  local
+    integer newSpeed;             // 5.1.8: local variable entry
+  do
+    newSpeed = speed + delta;
+    speed    = newSpeed;
+  end
+
+Vehicle::getSpeed() : integer
+  do
+    return (speed);
+  end
+
+// Car methods — local table points up to Car table, Car → Vehicle (5.1.9)
+Car::drive(integer km) : void
+  local
+    integer fuelUsed;             // 5.1.8: param + local in same table
+    integer i;
+  do
+    fuelUsed = km + 1;
+    fuel = fuel - fuelUsed;
+  end
+
+Car::info() : void
+  do
+    write(speed);                 // inherited member
+    write(fuel);
+    write(doors);
+    write(mileage);
+  end
+
+// Engine method
+Engine::rev(integer rpm) : void
+  local
+    integer cycles;
+  do
+    cycles = rpm * 2;
+    write(cycles);
+  end
+
+// ====== FREE FUNCTIONS (5.1.3) ====== //
+
+// Each free function gets its own entry in the global table (5.1.3)
+maxOf(integer a, integer b) : integer   // 5.1.3: free function entry
+  do
+    if (a > b)
+    then do return (a); end
+    else do return (b); end;
+  end
+
+printRange(integer lo, integer hi) : void   // 5.1.3: second free function
+  local
+    integer i;                    // 5.1.8: local variable
+  do
+    i = lo;
+    while (i <= hi)
+      do
+        write(i);
+        i = i + 1;
+      end;
+  end
+
+// ====== MAIN (also a function scope, visible in global table) ====== //
+
+main
+  local
+    Vehicle v;                    // 5.1.8: local class-type variable
+    Car     c;                    // 5.1.8
+    Engine  e;                    // 5.1.8
+    integer x;                    // 5.1.8: basic local
+    float   f;                    // 5.1.8: basic local
+    integer arr[3];               // 5.1.8: array local
+  do
+    v.speed = 0;
+    v.fuel  = 100;
+    v.accelerate(30);
+    x = v.getSpeed();
+    write(x);
+
+    c.speed = 0;
+    c.doors = 4;
+    c.drive(50);
+    c.info();
+
+    e.horsepower = 200;
+    e.rev(3000);
+
+    x = maxOf(10, 20);
+    write(x);
+    printRange(1, 5);
+  end
