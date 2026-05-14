@@ -1,4 +1,4 @@
-# Compiler Design Project — COMP 442/6421
+# Compiler Design Project 
 
 A complete compiler for a statically-typed, object-oriented language targeting the **Moon RISC assembly machine**. Built in Java as part of Concordia University's Compiler Design course (Winter 2026).
 
